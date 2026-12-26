@@ -91,29 +91,35 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
       - name: Generating Makefiles
-        shell: bash
-        working-directory: aseprite
-        run: |
-          export enable_ccache=off
-          export laf_backend=skia
-          export enable_scripting=on
+        shell: bashworking-directory: aseprite
+shell: bash
+run: |
+  export enable_ccache=off
+  export laf_backend=skia
+  export enable_scripting=on
 
-          if [[ "${{ runner.os }}" == "macOS" ]] ; then
-            export skia_arch=arm64
-          else
-            export skia_arch=x64
-          fi
+  if [[ "${{ runner.os }}" == "macOS" ]] ; then
+    export skia_arch=arm64
+  else
+    export skia_arch=x64
+  fi
 
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 \
-            -DENABLE_TESTS=OFF \
-            -DENABLE_SCRIPTING=$enable_scripting \
-            -DENABLE_CCACHE=$enable_ccache \
-            -DLAF_BACKEND=$laf_backend \
-            -DSKIA_DIR=$(realpath skia) \
-            -DOPENSSL_USE_STATIC_LIBS=ON \
-            -DSKIA_LIBRARY_DIR=$(realpath skia/out/Release-$skia_arch)
+  SKIA_PATH=$(realpath skia)
+  if [[ "${{ runner.os }}" == "Windows" ]] ; then
+    SKIA_PATH=$(cygpath -w "$SKIA_PATH")
+  fi
+
+  cmake -S . -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+    -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 \
+    -DENABLE_TESTS=OFF \
+    -DENABLE_SCRIPTING=$enable_scripting \
+    -DENABLE_CCACHE=$enable_ccache \
+    -DLAF_BACKEND=$laf_backend \
+    -DSKIA_DIR="$SKIA_PATH" \
+    -DOPENSSL_USE_STATIC_LIBS=ON \
+    -DSKIA_LIBRARY_DIR="$SKIA_PATH/out/Release-$skia_arch"
+
       - name: Compiling
         shell: bash
         working-directory: aseprite
